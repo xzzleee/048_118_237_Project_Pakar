@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Pertanyaan {{ nomor }} dari {{ total }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .pilihan-card {
+    border: 1px solid rgba(255,255,255,0.52) !important;
+    border-bottom-color: rgba(255,255,255,0.22) !important;
+    border-right-color:  rgba(255,255,255,0.22) !important;
+    border-radius: 14px !important;
+    padding: .9rem 1.1rem !important;
+    cursor: pointer;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.55), 0 2px 8px rgba(31,47,152,0.06);
+    transition: all .28s var(--spring);
+    position: relative; overflow: hidden;
+  }
+  .pilihan-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 45%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+    border-radius: 14px 14px 0 0; pointer-events: none;
+  }
+  .pilihan-card:hover {
+    background: rgba(255,255,255,0.36);
+    border-color: rgba(28,167,236,0.45) !important;
+    transform: translateX(4px) scale(1.008);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.65), 0 4px 14px rgba(28,167,236,0.14);
+  }
+  .pilihan-card .form-check-input { display: none; }
+
+  .pilihan-label {
+    cursor: pointer; width: 100%;
+    display: flex; align-items: center; gap: .85rem;
+    position: relative; z-index: 1;
+  }
+  .pilihan-text { flex: 1; }
+  .pilihan-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600; font-size: .88rem; color: #0d1b3e; line-height: 1.35;
+  }
+  .pilihan-desc { font-size: .78rem; color: rgba(31,47,152,0.5); margin-top: .1rem; }
+
+  .pilihan-check {
+    width: 22px; height: 22px; flex-shrink: 0;
+    border: 2px solid rgba(200,215,240,0.7);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(4px);
+    transition: all .25s var(--spring);
+  }
+  .pilihan-check-inner {
+    width: 9px; height: 9px;
+    background: #fff; border-radius: 50%;
+    opacity: 0; transform: scale(0);
+    transition: all .25s var(--spring);
+  }
+
+  /* Selected states */
+  .sel-secondary { background: rgba(108,117,125,0.12)!important; border-color: rgba(108,117,125,0.6)!important; }
+  .sel-info      { background: rgba(13,202,240,0.1)!important;   border-color: rgba(13,202,240,0.55)!important; }
+  .sel-primary   { background: rgba(28,167,236,0.12)!important;  border-color: rgba(28,167,236,0.6)!important;  }
+  .sel-warning   { background: rgba(255,193,7,0.1)!important;    border-color: rgba(255,193,7,0.6)!important;   }
+  .sel-danger    { background: rgba(220,53,69,0.1)!important;    border-color: rgba(220,53,69,0.55)!important;  }
+
+  .sel-secondary .pilihan-check { background: #6c757d; border-color: #6c757d; }
+  .sel-info      .pilihan-check { background: #0dcaf0; border-color: #0dcaf0; }
+  .sel-primary   .pilihan-check { background: linear-gradient(135deg,#1CA7EC,#1F2F98); border-color: #1CA7EC; }
+  .sel-warning   .pilihan-check { background: #ffc107; border-color: #ffc107; }
+  .sel-danger    .pilihan-check { background: #dc3545; border-color: #dc3545; }
+
+  .sel-secondary .pilihan-check-inner,
+  .sel-info      .pilihan-check-inner,
+  .sel-primary   .pilihan-check-inner,
+  .sel-warning   .pilihan-check-inner,
+  .sel-danger    .pilihan-check-inner {
+    opacity: 1; transform: scale(1);
+  }
+
+  .dimensi-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .38rem .9rem;
+    background: rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 8px;
+    font-size: .78rem; font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600; color: #1F2F98;
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .step-indicator {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: .92rem; color: #1CA7EC;
+  }
+  .step-total { font-weight: 400; color: rgba(31,47,152,0.45); }
+
+  .question-text {
+    font-size: 1.05rem; line-height: 1.65;
+    color: #0d1b3e; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600;
+  }
+
+  .pct-badge {
+    background: rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 8px; padding: .2rem .6rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: .78rem; color: #1F2F98;
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+
+    <!-- Progress -->
+    <div class="mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="step-indicator">{{ nomor }} <span class="step-total">/ {{ total }}</span></span>
+        <span class="pct-badge" id="pctBadge">{{ persen }}%</span>
+      </div>
+      <div class="progress" style="height:7px">
+        <div class="progress-bar" id="progressBar" data-pct="{{ persen }}"></div>
+      </div>
+    </div>
+
+    <div class="card p-4 p-md-5">
+      <div class="mb-3">
+        <span class="dimensi-badge">
+          <i class="bi bi-tag" style="font-size:.72rem"></i>{{ gejala.nama_dimensi }}
+        </span>
+      </div>
+
+      <p class="question-text mb-4">{{ gejala.pertanyaan }}</p>
+
+      <form method="POST" action="{{ url_for('konsultasi.jawab') }}" id="formJawaban">
+        <input type="hidden" name="id_gejala" value="{{ gejala.id_gejala }}">
+        <input type="hidden" name="nomor"     value="{{ nomor }}">
+        <input type="hidden" name="total"     value="{{ total }}">
+
+        {% set pilihan = [
+          ('0.0', 'Tidak yakin sama sekali', 'Gejala ini tidak berlaku pada saya', 'secondary'),
+          ('0.2', 'Sedikit yakin',           'Gejala ini kadang-kadang muncul',    'info'),
+          ('0.4', 'Cukup yakin',             'Gejala ini cukup sering terasa',     'primary'),
+          ('0.6', 'Yakin',                   'Gejala ini jelas dan sering terjadi','warning'),
+          ('0.8', 'Sangat yakin',            'Gejala ini sangat kuat saya rasakan','danger'),
+        ] %}
+
+        <div class="d-flex flex-column gap-2">
+          {% for nilai, label, deskripsi, warna in pilihan %}
+          {% set is_sel = (jawaban_sebelumnya is not none and jawaban_sebelumnya == nilai|float) %}
+          <div class="pilihan-card form-check {% if is_sel %}sel-{{ warna }}{% endif %}"
+               onclick="pilih(this,'{{ warna }}')">
+            <input class="form-check-input" type="radio" name="cf_user"
+                   id="cf_{{ loop.index }}" value="{{ nilai }}"
+                   {% if is_sel %}checked{% endif %} required>
+            <label class="pilihan-label" for="cf_{{ loop.index }}">
+              <span class="pilihan-text">
+                <div class="pilihan-title">{{ label }}</div>
+                <div class="pilihan-desc">{{ deskripsi }}</div>
+              </span>
+              <span class="pilihan-check">
+                <span class="pilihan-check-inner"></span>
+              </span>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-between mt-4 pt-2">
+          {% if nomor > 1 %}
+          <a href="{{ url_for('konsultasi.pertanyaan', nomor=nomor-1) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Sebelumnya
+          </a>
+          {% else %}
+          <div></div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary px-4" id="btnLanjut">
+            {% if nomor < total %}
+              Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
+            {% else %}
+              Selesai <i class="bi bi-check-lg ms-1"></i>
+            {% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Set progress bar width
+  const pb = document.getElementById('progressBar');
+  if (pb) pb.style.width = pb.dataset.pct + '%';
+
+  function pilih(card, warna) {
+    document.querySelectorAll('.pilihan-card').forEach(c => {
+      c.className = 'pilihan-card form-check';
+    });
+    card.classList.add('sel-' + warna);
+    card.querySelector('input[type=radio]').checked = true;
+  }
+</script>
+{% endblock %}

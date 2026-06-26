@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Mulai Konsultasi{% endblock %}
+
+{% block extra_css %}
+<style>
+  .konsultasi-icon-wrap {
+    width: 76px; height: 76px;
+    background: linear-gradient(135deg, rgba(28,167,236,0.18), rgba(120,127,246,0.22));
+    border: 1px solid rgba(255,255,255,0.65);
+    border-radius: 22px;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.6), 0 6px 20px rgba(28,167,236,0.2);
+    backdrop-filter: blur(10px);
+    margin-bottom: 1rem;
+    animation: iconFloat 3.5s ease-in-out infinite;
+  }
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-6px); }
+  }
+
+  .info-chip {
+    display: flex; align-items: flex-start; gap: .75rem;
+    padding: .75rem 1rem;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 12px;
+    margin-bottom: .5rem;
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    transition: all .25s var(--ease-out);
+  }
+  .info-chip:hover {
+    background: rgba(255,255,255,0.35);
+    transform: translateX(3px);
+  }
+  .info-chip:last-child { margin-bottom: 0; }
+  .chip-icon {
+    width: 30px; height: 30px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(28,167,236,0.18), rgba(120,127,246,0.18));
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .82rem; color: #1CA7EC;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .chip-text { font-size: .875rem; color: #1a2a5e; line-height: 1.5; padding-top: .12rem; }
+
+  .scale-chip {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .55rem .9rem;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 10px;
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+  }
+  .scale-chip small { font-size: .8rem; color: #3a4a6b; }
+
+  .info-section {
+    background: rgba(123,213,245,0.1);
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 16px;
+    padding: 1.1rem;
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card p-4 p-md-5">
+
+      <div class="text-center mb-4">
+        <div class="konsultasi-icon-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1CA7EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <h4 class="fw-bold mb-2" style="color:#1F2F98">Konsultasi Parasocial Relationship</h4>
+        <p style="color:rgba(31,47,152,0.62);font-size:.9rem" class="mb-0">
+          Halo, <strong style="color:#1CA7EC">{{ session.get('username') }}</strong>!
+          Sistem ini akan membantu mengidentifikasi tingkat parasocial relationship kamu.
+        </p>
+      </div>
+
+      <div class="info-section mb-4">
+        <p class="fw-semibold mb-3" style="font-size:.82rem;color:#1F2F98;letter-spacing:.3px;font-family:'Plus Jakarta Sans',sans-serif">
+          <i class="bi bi-info-circle me-2" style="color:#1CA7EC"></i>SEBELUM MEMULAI
+        </p>
+        <div class="info-chip">
+          <span class="chip-icon"><i class="bi bi-list-ol"></i></span>
+          <span class="chip-text">Terdapat <strong>30 pertanyaan</strong> yang perlu kamu jawab.</span>
+        </div>
+        <div class="info-chip">
+          <span class="chip-icon"><i class="bi bi-heart-pulse"></i></span>
+          <span class="chip-text">Jawab setiap pertanyaan dengan <strong>jujur</strong> sesuai kondisi kamu.</span>
+        </div>
+        <div class="info-chip">
+          <span class="chip-icon"><i class="bi bi-sliders"></i></span>
+          <span class="chip-text">Setiap jawaban menggunakan skala tingkat keyakinan dari <em>Tidak yakin</em> hingga <em>Sangat yakin</em>.</span>
+        </div>
+        <div class="info-chip">
+          <span class="chip-icon"><i class="bi bi-shield-check"></i></span>
+          <span class="chip-text">Hasil konsultasi <strong>tidak bersifat diagnosis klinis</strong> dan hanya sebagai referensi.</span>
+        </div>
+      </div>
+
+      <h6 class="fw-semibold mb-3" style="color:#1F2F98;font-size:.82rem;letter-spacing:.3px;font-family:'Plus Jakarta Sans',sans-serif">SKALA JAWABAN</h6>
+      <div class="row g-2 mb-4">
+        {% set skala = [
+          ('0.0', 'Tidak yakin sama sekali', 'secondary'),
+          ('0.2', 'Sedikit yakin', 'info'),
+          ('0.4', 'Cukup yakin', 'primary'),
+          ('0.6', 'Yakin', 'warning'),
+          ('0.8', 'Sangat yakin', 'danger'),
+        ] %}
+        {% for nilai, label, warna in skala %}
+        <div class="col-6 col-md-4">
+          <div class="scale-chip">
+            <span class="badge bg-{{ warna }}">{{ nilai }}</span>
+            <small>{{ label }}</small>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <form method="POST" action="{{ url_for('konsultasi.buat_sesi') }}">
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-lg" style="font-size:1rem;padding:.78rem">
+            <i class="bi bi-play-fill me-2"></i>Mulai Konsultasi
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

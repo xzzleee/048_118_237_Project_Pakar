@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Hasil Diagnosis{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hasil-header {
+    background: linear-gradient(135deg, #1F2F98 0%, #1CA7EC 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    color: #fff;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hasil-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='30'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+  }
+  .hasil-header > * { position: relative; z-index: 1; }
+  .hasil-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1.4rem;
+    border-radius: 99px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.3);
+    backdrop-filter: blur(4px);
+    margin-bottom: 1rem;
+  }
+  .hasil-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: .35rem;
+  }
+  .hasil-time { font-size: .82rem; opacity: .75; }
+
+  .cf-section { padding: 1.5rem; }
+  .cf-item { margin-bottom: 1.2rem; }
+  .cf-item:last-child { margin-bottom: 0; }
+  .cf-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    font-size: .85rem;
+    color: #1a2340;
+    margin-bottom: .35rem;
+  }
+  .cf-bar-wrap {
+    height: 10px;
+    background: #f0f4ff;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .cf-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width .8s ease;
+  }
+  .cf-bar.success { background: linear-gradient(90deg, #4ADEDE, #22c55e); }
+  .cf-bar.warning { background: linear-gradient(90deg, #7BD5F5, #f59e0b); }
+  .cf-bar.danger  { background: linear-gradient(90deg, #787FF6, #ef4444); }
+
+  .interpretasi-card {
+    border-left: 4px solid #1CA7EC !important;
+    background: linear-gradient(135deg, rgba(28,167,236,.04), rgba(120,127,246,.03));
+  }
+  .rekomendasi-card {
+    border-left: 4px solid #f59e0b !important;
+    background: linear-gradient(135deg, rgba(245,158,11,.04), rgba(251,191,36,.03));
+  }
+
+  .section-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    color: #1F2F98;
+    margin-bottom: .75rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set tingkat = hasil.tingkat_hasil %}
+{% set meta    = meta_tingkat[tingkat] %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+
+    <!-- Header hasil -->
+    <div class="hasil-header mb-4">
+      <div class="hasil-badge">
+        {{ meta.ikon }} {{ tingkat }} — {{ meta.label }}
+      </div>
+      <div class="hasil-title">Hasil Konsultasi Kamu</div>
+      <div class="hasil-time">
+        <i class="bi bi-calendar3 me-1"></i>
+        Selesai pada {{ hasil.waktu_diagnosis.strftime('%d %B %Y, %H:%M') if hasil.waktu_diagnosis else '-' }}
+      </div>
+    </div>
+
+    <!-- Nilai CF per hipotesis -->
+    <div class="card mb-4">
+      <div class="cf-section">
+        <div class="section-title">
+          <i class="bi bi-bar-chart-line me-1" style="color:#1CA7EC"></i>Nilai Certainty Factor per Tingkat
+        </div>
+
+        {% set cf_data = [
+          ('P1', 'Entertainment-Social', hasil.cf_p1, 'success'),
+          ('P2', 'Intense-Personal',     hasil.cf_p2, 'warning'),
+          ('P3', 'Borderline-Pathol.',   hasil.cf_p3, 'danger'),
+        ] %}
+        {% for kode, label, cf, warna in cf_data %}
+        <div class="cf-item">
+          <div class="d-flex justify-content-between align-items-center cf-label">
+            <span>
+              {{ kode }} — {{ label }}
+              {% if kode == tingkat %}
+              <span class="badge ms-1" style="background:linear-gradient(135deg,#1CA7EC,#1F2F98);font-size:.7rem">Hasil</span>
+              {% endif %}
+            </span>
+            <span class="fw-bold" style="color:#1CA7EC;font-size:.9rem">{{ '%.3f'|format(cf) }}</span>
+          </div>
+          <div class="cf-bar-wrap">
+            {% set bar_pct = (cf * 100) if cf <= 1 else 100 %}
+            <div class="cf-bar {{ warna }}" style="width: {{ bar_pct }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Interpretasi -->
+    <div class="card p-4 mb-4 interpretasi-card">
+      <div class="section-title">
+        <i class="bi bi-info-circle me-1" style="color:#1CA7EC"></i>Interpretasi
+      </div>
+      <p class="mb-0" style="font-size:.9rem;line-height:1.7;color:#3a4a6b">{{ hasil.interpretasi }}</p>
+    </div>
+
+    <!-- Rekomendasi -->
+    <div class="card p-4 mb-4 rekomendasi-card">
+      <div class="section-title">
+        <i class="bi bi-lightbulb me-1" style="color:#f59e0b"></i>Rekomendasi
+      </div>
+      <p class="mb-0" style="white-space:pre-line;font-size:.9rem;line-height:1.7;color:#3a4a6b">{{ hasil.rekomendasi }}</p>
+    </div>
+
+    <!-- Detail jawaban per dimensi -->
+    <div class="card p-4 mb-4">
+      <div class="section-title">
+        <i class="bi bi-list-check me-1" style="color:#787FF6"></i>Detail Jawaban per Dimensi
+      </div>
+      <div class="accordion" id="accordionDimensi">
+        {% for kode_dim, data in per_dimensi.items() %}
+        <div class="accordion-item border mb-2 rounded">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed rounded fw-semibold" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#dim_{{ kode_dim }}">
+              <span style="color:#1CA7EC;margin-right:.5rem">{{ kode_dim }}</span> — {{ data.nama }}
+            </button>
+          </h2>
+          <div id="dim_{{ kode_dim }}" class="accordion-collapse collapse"
+               data-bs-parent="#accordionDimensi">
+            <div class="accordion-body p-0">
+              <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Pertanyaan</th>
+                    <th class="text-center" style="width:80px">CF User</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for g in data.gejala %}
+                  <tr>
+                    <td class="small">{{ g.pertanyaan }}</td>
+                    <td class="text-center small fw-semibold" style="color:#1CA7EC">{{ '%.1f'|format(g.cf_user) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Tombol aksi -->
+    <div class="d-flex gap-3 justify-content-center mb-4 flex-wrap">
+      <a href="{{ url_for('konsultasi.mulai') }}" class="btn btn-primary px-4">
+        <i class="bi bi-arrow-repeat me-1"></i>Konsultasi Baru
+      </a>
+      <a href="{{ url_for('riwayat.index') }}" class="btn btn-outline-secondary px-4">
+        <i class="bi bi-clock-history me-1"></i>Lihat Riwayat
+      </a>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="alert alert-secondary" style="border-radius:12px">
+      <i class="bi bi-exclamation-circle me-1"></i>
+      <strong>Catatan:</strong> Hasil ini bukan diagnosis klinis. Jika kamu merasa
+      membutuhkan bantuan lebih lanjut, disarankan untuk berkonsultasi dengan
+      psikolog atau konselor profesional.
+    </div>
+
+  </div>
+</div>
+{% endblock %}

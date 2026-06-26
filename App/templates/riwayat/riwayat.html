@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Konsultasi{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h5 class="fw-bold mb-0">
+        <i class="bi bi-clock-history me-2 text-primary"></i>Riwayat Konsultasi
+      </h5>
+      <a href="{{ url_for('konsultasi.mulai') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus me-1"></i>Konsultasi Baru
+      </a>
+    </div>
+
+    {% if sesi_list %}
+      {% for sesi in sesi_list %}
+      <div class="card mb-3 p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted mb-1">
+              <i class="bi bi-calendar me-1"></i>
+              {{ sesi.waktu_mulai.strftime('%d %B %Y, %H:%M') if sesi.waktu_mulai else '-' }}
+            </div>
+            {% if sesi.tingkat_hasil %}
+              {% set meta = meta_tingkat[sesi.tingkat_hasil] %}
+              <span class="badge bg-{{ meta.warna }} me-2">{{ sesi.tingkat_hasil }}</span>
+              <span class="fw-semibold">{{ meta.label }}</span>
+              <span class="text-muted small ms-2">
+                CF = {{ '%.3f'|format(sesi.cf_akhir) if sesi.cf_akhir else '-' }}
+              </span>
+            {% elif sesi.status == 'berlangsung' %}
+              <span class="badge bg-secondary">Belum selesai</span>
+            {% else %}
+              <span class="badge bg-light text-dark">{{ sesi.status }}</span>
+            {% endif %}
+          </div>
+          <div>
+            {% if sesi.tingkat_hasil %}
+            <a href="{{ url_for('hasil.tampilkan', id_sesi=sesi.id_sesi) }}"
+               class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-eye me-1"></i>Lihat
+            </a>
+            {% elif sesi.status == 'berlangsung' %}
+            <a href="{{ url_for('konsultasi.pertanyaan', nomor=1) }}"
+               class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-arrow-right me-1"></i>Lanjutkan
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="card p-5 text-center">
+        <i class="bi bi-clipboard2-x display-4 text-muted"></i>
+        <h6 class="mt-3 text-muted">Belum ada riwayat konsultasi</h6>
+        <a href="{{ url_for('konsultasi.mulai') }}" class="btn btn-primary mt-3">
+          Mulai Konsultasi Pertama
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

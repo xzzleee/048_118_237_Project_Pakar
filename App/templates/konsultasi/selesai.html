@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Konfirmasi Selesai{% endblock %}
+
+{% block extra_css %}
+<style>
+  .selesai-icon {
+    width: 88px; height: 88px;
+    border-radius: 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .selesai-icon.success {
+    background: linear-gradient(135deg, rgba(34,197,94,.12), rgba(22,163,74,.18));
+    color: #22c55e;
+  }
+  .selesai-icon.warning {
+    background: linear-gradient(135deg, rgba(245,158,11,.12), rgba(217,119,6,.18));
+    color: #f59e0b;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1.2rem;
+    background: linear-gradient(135deg, rgba(28,167,236,.08), rgba(120,127,246,.08));
+    border: 1px solid rgba(28,167,236,.15);
+    border-radius: 99px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: .875rem;
+    color: #1F2F98;
+  }
+  .stat-pill strong { color: #1CA7EC; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-sm-10">
+    <div class="card p-4 p-md-5 text-center">
+      {% if total_jawaban >= total_gejala %}
+        <div class="selesai-icon success mx-auto">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-2" style="color:#1F2F98">Semua Pertanyaan Terjawab</h4>
+        <p class="text-muted mb-3">
+          Kamu telah menjawab semua pertanyaan dengan baik.
+          Klik tombol di bawah untuk memproses hasil konsultasi.
+        </p>
+        <div class="mb-4">
+          <span class="stat-pill">
+            <i class="bi bi-check2-all"></i>
+            <span><strong>{{ total_jawaban }}</strong> dari <strong>{{ total_gejala }}</strong> pertanyaan</span>
+          </span>
+        </div>
+        <form method="POST" action="{{ url_for('konsultasi.proses') }}">
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-success btn-lg" id="btnProses" style="font-size:.95rem;padding:.75rem">
+              <i class="bi bi-cpu me-2"></i>Proses Diagnosis
+            </button>
+          </div>
+        </form>
+        <a href="{{ url_for('konsultasi.pertanyaan', nomor=total_jawaban) }}"
+           class="btn btn-link text-muted" style="font-size:.875rem">
+          <i class="bi bi-arrow-left me-1"></i>Kembali periksa jawaban
+        </a>
+
+      {% else %}
+        <div class="selesai-icon warning mx-auto">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-2" style="color:#1F2F98">Belum Semua Terjawab</h4>
+        <p class="text-muted mb-3">
+          Silakan lengkapi semua pertanyaan terlebih dahulu.
+        </p>
+        <div class="mb-4">
+          <span class="stat-pill">
+            <i class="bi bi-hourglass-split"></i>
+            <span><strong>{{ total_jawaban }}</strong> dari <strong>{{ total_gejala }}</strong> pertanyaan</span>
+          </span>
+        </div>
+        <a href="{{ url_for('konsultasi.pertanyaan', nomor=total_jawaban + 1) }}"
+           class="btn btn-primary" style="padding:.6rem 1.8rem">
+          <i class="bi bi-arrow-right me-1"></i>Lanjut Menjawab
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const form = document.querySelector('form');
+  const btn  = document.getElementById('btnProses');
+  if (form && btn) {
+    form.addEventListener('submit', function () {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+    });
+  }
+</script>
+{% endblock %}
